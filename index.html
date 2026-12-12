@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KasFlow — Catatan Keuangan Harian & Bulanan</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0ea5e9" />
+  <style>
+    :root {
+      --bg: #070b14;
+      --surface: #0f172a;
+      --surface-2: #162038;
+      --border: #23314d;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --income: #10b981;
+      --expense: #f43f5e;
+      --invest: #8b5cf6;
+      --mutasi: #06b6d4;
+      --primary: #38bdf8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; padding: 16px; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #131f3a 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      background: linear-gradient(to right, #34d399, #38bdf8, #818cf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 12px; color: var(--muted); margin: 0; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.35);
+    }
+    .sync-pill.ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .sync-pill.warn {
+      background: rgba(245, 158, 11, 0.16);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+    button {
+      cursor: pointer;
+      font-family: inherit;
+      border: none;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: 0.15s ease;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      color: #fff;
+      padding: 9px 14px;
+      font-size: 13px;
+    }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 12px;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.15);
+      color: #fda4af;
+      border: 1px solid rgba(244, 63, 94, 0.35);
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+    .card-label {
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .card-value { font-size: 20px; font-weight: 800; margin: 0 0 4px; }
+    .card-note { font-size: 11px; color: var(--muted); margin: 0; }
+    .c-income { color: var(--income); }
+    .c-expense { color: var(--expense); }
+    .c-invest { color: #a78bfa; }
+    .c-mutasi { color: var(--mutasi); }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .panel-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .field label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 5px;
+      letter-spacing: 0.4px;
+    }
+    input, select {
+      width: 100%;
+      background: #090f1d;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 11px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    input:focus, select:focus { outline: none; border-color: var(--primary); }
+    .info-box {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 12px;
+      color: #bae6fd;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 9px 16px;
+      font-size: 13px;
+    }
+    .tab-btn.active {
+      background: rgba(56, 189, 248, 0.16);
+      color: #7dd3fc;
+      border-color: #38bdf8;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+    .filter-bar > * { flex: 1; min-width: 150px; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #090f1d;
+    }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; font-size: 13px; }
+    th, td {
+      padding: 11px 12px;
+      text-align: left;
+      border-bottom: 1px solid #1a253b;
+      vertical-align: top;
+    }
+    th {
+      background: #111b30;
+      color: #93c5fd;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(30, 41, 59, 0.45); }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-Pemasukan { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .b-Pengeluaran { background: rgba(244, 63, 94, 0.18); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.4); }
+    .b-Investasi { background: rgba(139, 92, 246, 0.2); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.45); }
+    .b-Mutasi { background: rgba(6, 182, 212, 0.18); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .right { text-align: right; }
+    .hidden { display: none !important; }
+    .sub-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    #toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      z-index: 50;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+
+  <div id="toast" class="hidden"></div>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="42" height="42">
+          <defs>
+            <linearGradient id="hBg" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="100%" stop-color="#1e293b"/>
+            </linearGradient>
+            <linearGradient id="hAc" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#10b981"/>
+              <stop offset="50%" stop-color="#06b6d4"/>
+              <stop offset="100%" stop-color="#6366f1"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#hBg)" stroke="url(#hAc)" stroke-width="5"/>
+          <rect x="28" y="36" width="72" height="56" rx="12" fill="none" stroke="#38bdf8" stroke-width="5"/>
+          <path d="M28 52 H100" stroke="#38bdf8" stroke-width="4"/>
+          <path d="M40 78 L54 66 L66 73 L86 56" fill="none" stroke="#10b981" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="86" cy="56" r="5" fill="#10b981"/>
+        </svg>
+        <div>
+          <h1 class="brand-title">KASFLOW</h1>
+          <p class="brand-sub">Catatan Keuangan Harian & Akumulasi Bulanan (Google Sheets)</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="sync-status" class="sync-pill">Memeriksa koneksi...</span>
+        <button class="btn-secondary" onclick="loadFromSheets(true)">↻ Sinkron Sheets</button>
+        <button class="btn-secondary" onclick="exportCSV()">⬇ Export CSV</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- KARTU RINGKASAN BULAN AKTIF -->
+    <section class="cards">
+      <div class="card">
+        <div class="card-label"><span>PEMASUKAN (BULAN INI)</span><span class="badge b-Pemasukan">+ Masuk</span></div>
+        <p id="sum-pemasukan" class="card-value c-income mono">Rp 0</p>
+        <p class="card-note">Gaji, omzet usaha, bonus, hasil jual</p>
+      </div>
+      <div class="card">
+        <div class="card-label"><span>PENGELUARAN (BULAN INI)</span><span class="badge b-Pengeluaran">- Keluar</span></div>
+        <p id="sum-pengeluaran" class="card-value c-expense mono">Rp 0</p>
+        <p class="card-note">Konsumsi, tagihan, operasional, belanja</p>
+      </div>
+      <div class="card">
+        <div class="card-label"><span>INVESTASI (TERPISAH)</span><span class="badge b-Investasi">Aset</span></div>
+        <p id="sum-investasi" class="card-value c-invest mono">Rp 0</p>
+        <p class="card-note">Akumulasi alokasi modal & instrumen investasi</p>
+      </div>
+      <div class="card">
+        <div class="card-label"><span>MUTASI (TERPISAH)</span><span class="badge b-Mutasi">Pindah Saldo</span></div>
+        <p id="sum-mutasi" class="card-value c-mutasi mono">Rp 0</p>
+        <p class="card-note">Transfer antar rekening/e-wallet (bukan biaya)</p>
+      </div>
+    </section>
+
+    <!-- FORM INPUT TRANSAKSI HARIAN -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>Tambah Catatan Transaksi Harian</span>
+        <span id="live-clock" class="mono" style="font-size:12px;color:#7dd3fc;"></span>
+      </div>
+      <form id="tx-form" onsubmit="addTransaction(event)">
+        <div class="form-grid">
+          <div class="field">
+            <label>Jenis Transaksi</label>
+            <select id="tx-type" onchange="updateCategoryGuide()" required>
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+              <option value="Investasi">Investasi</option>
+              <option value="Mutasi">Mutasi (Pindah Saldo)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Nominal (Rp)</label>
+            <input type="number" id="tx-amount" min="1" step="any" required placeholder="Contoh: 150000" />
+          </div>
+          <div class="field">
+            <label>Timestamp (Tanggal & Jam)</label>
+            <input type="datetime-local" id="tx-timestamp" required />
+          </div>
+          <div class="field">
+            <label id="lbl-from">Sumber / Aplikasi Asal</label>
+            <input type="text" id="tx-from" list="wallet-list" placeholder="Contoh: BRI / Tunai / Gaji" />
+          </div>
+          <div class="field">
+            <label id="lbl-to">Tujuan / Aplikasi Masuk</label>
+            <input type="text" id="tx-to" list="wallet-list" placeholder="Contoh: DANA / Bibit / Merchant" />
+          </div>
+          <div class="field">
+            <label>Keterangan Transaksi</label>
+            <input type="text" id="tx-note" required placeholder="Contoh: Top up DANA dari BRI untuk operasional" />
+          </div>
+        </div>
+
+        <datalist id="wallet-list">
+          <option value="BRI">
+          <option value="BCA">
+          <option value="Mandiri">
+          <option value="BNI">
+          <option value="DANA">
+          <option value="GoPay">
+          <option value="OVO">
+          <option value="ShopeePay">
+          <option value="SeaBank">
+          <option value="Bibit">
+          <option value="Stockbit">
+          <option value="Tunai / Kas">
+        </datalist>
+
+        <div id="category-guide" class="info-box"></div>
+
+        <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn-secondary" onclick="setNowTimestamp()">Set Waktu Sekarang</button>
+          <button type="submit" id="btn-submit" class="btn-primary">+ Simpan ke Google Sheets</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- NAVIGASI HARIAN VS BULANAN -->
+    <div class="tabs">
+      <button id="tab-daily" class="tab-btn active" onclick="switchTab('daily')">📅 Tabel Transaksi Harian</button>
+      <button id="tab-monthly" class="tab-btn" onclick="switchTab('monthly')">📊 Akumulasi & Rekap Bulanan</button>
+    </div>
+
+    <!-- VIEW 1: TABEL HARIAN -->
+    <section id="view-daily" class="panel">
+      <div class="filter-bar">
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Filter Bulan</label>
+          <input type="month" id="filter-month" onchange="renderAll()" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Filter Tanggal Spesifik</label>
+          <input type="date" id="filter-date" onchange="renderAll()" />
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Kategori</label>
+          <select id="filter-type" onchange="renderAll()">
+            <option value="Semua">Semua Kategori</option>
+            <option value="Pemasukan">Pemasukan</option>
+            <option value="Pengeluaran">Pengeluaran</option>
+            <option value="Investasi">Investasi</option>
+            <option value="Mutasi">Mutasi</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:11px;color:var(--muted);display:block;margin-bottom:4px;">Cari Aplikasi / Keterangan</label>
+          <input type="text" id="filter-search" oninput="renderAll()" placeholder="BRI, DANA, kopi, saham..." />
+        </div>
+        <div style="flex:0;min-width:auto;align-self:flex-end;">
+          <button type="button" class="btn-secondary" onclick="resetDailyFilter()">Reset</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Timestamp</th>
+              <th>Kategori</th>
+              <th>Alur Aplikasi / Rekening</th>
+              <th>Penjelasan Kategori</th>
+              <th>Keterangan</th>
+              <th class="right">Nominal</th>
+              <th class="right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="daily-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 2: AKUMULASI BULANAN -->
+    <section id="view-monthly" class="panel hidden">
+      <div class="panel-title">
+        <span>Akumulasi Transaksi Bulanan (Terpisah per Jenis)</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:12px;color:var(--muted);">Pilih Bulan:</span>
+          <input type="month" id="monthly-picker" onchange="syncMonthFromMonthly()" style="width:auto;" />
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Kategori</th>
+              <th>Fungsi & Penjelasan Perhitungan</th>
+              <th class="right">Jumlah Transaksi</th>
+              <th class="right">Total Akumulasi</th>
+            </tr>
+          </thead>
+          <tbody id="monthly-category-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="sub-grid">
+        <div>
+          <h4 style="margin:0 0 8px;color:#67e8f9;font-size:13px;">🔄 Rincian Akumulasi Mutasi (Bulan Terpilih)</h4>
+          <div class="table-wrap">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th>Dari (Keluar)</th>
+                  <th>Ke (Masuk)</th>
+                  <th class="right">Total Mutasi</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-mutasi-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 style="margin:0 0 8px;color:#c4b5fd;font-size:13px;">📈 Rincian Akumulasi Investasi (Bulan Terpilih)</h4>
+          <div class="table-wrap">
+            <table style="min-width:100%;">
+              <thead>
+                <tr>
+                  <th>Sumber Dana</th>
+                  <th>Platform / Instrumen</th>
+                  <th class="right">Total Investasi</th>
+                </tr>
+              </thead>
+              <tbody id="monthly-invest-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const RAW_ENV_URL = "__BACKEND_API_URL__";
+    const BACKEND_API_URL = RAW_ENV_URL.startsWith("__") ? "" : RAW_ENV_URL;
+
+    const CATEGORY_META = {
+      Pemasukan: {
+        desc: "Dana baru yang menambah total kekayaan/kas (contoh: gaji, hasil penjualan, bonus).",
+        guide: "💡 Pemasukan: Catat dana yang masuk ke rekening/e-wallet Anda (misal: Masuk ke BRI atau DANA).",
+        fromLabel: "Sumber Pemasukan (Opsional)",
+        toLabel: "Masuk ke Aplikasi / Rekening"
+      },
+      Pengeluaran: {
+        desc: "Dana yang keluar untuk konsumsi, biaya hidup, atau operasional (mengurangi kas bersih).",
+        guide: "💡 Pengeluaran: Catat dana yang keluar untuk belanja/biaya (misal: Keluar dari BRI atau DANA).",
+        fromLabel: "Keluar dari Aplikasi / Rekening",
+        toLabel: "Penerima / Keperluan (Opsional)"
+      },
+      Investasi: {
+        desc: "Alokasi dana ke aset produktif/instrumen investasi. Dihitung terpisah dari pengeluaran konsumsi.",
+        guide: "💡 Investasi: Alokasi ke saham, reksa dana, emas, atau modal usaha. Di rekap bulanan dihitung pada pos Investasi tersendiri.",
+        fromLabel: "Keluar dari Rekening Sumber",
+        toLabel: "Masuk ke Platform Investasi"
+      },
+      Mutasi: {
+        desc: "Perpindahan saldo antar rekening/e-wallet milik sendiri (misal: keluar dari BRI, masuk ke DANA). Tidak dihitung sebagai pengeluaran maupun pemasukan.",
+        guide: "💡 Mutasi: Pemindahan saldo antar akun pribadi (contoh: Keluar dari BRI → Masuk ke DANA). Di rekap bulanan diakumulasi terpisah.",
+        fromLabel: "Keluar dari (Asal)",
+        toLabel: "Masuk ke (Tujuan)"
+      }
+    };
+
+    let transactions = JSON.parse(localStorage.getItem("kasflow_transactions") || "[]");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window.__kfToast);
+      window.__kfToast = setTimeout(() => t.classList.add("hidden"), 2800);
+    }
+
+    function setSyncBadge(text, state = "") {
+      const el = document.getElementById("sync-status");
+      if (!el) return;
+      el.textContent = text;
+      el.className = "sync-pill" + (state ? " " + state : "");
+    }
+
+    function formatRp(num) {
+      return "Rp " + Number(num || 0).toLocaleString("id-ID");
+    }
+
+    function getCurrentMonthStr() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+    }
+
+    function setNowTimestamp() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      const localISO = new Date(now - offset).toISOString().slice(0, 16);
+      document.getElementById("tx-timestamp").value = localISO;
+    }
+
+    function updateLiveClock() {
+      const el = document.getElementById("live-clock");
+      if (el) el.textContent = "Waktu saat ini: " + new Date().toLocaleString("id-ID");
+    }
+
+    function updateCategoryGuide() {
+      const type = document.getElementById("tx-type").value;
+      const meta = CATEGORY_META[type];
+      document.getElementById("category-guide").textContent = meta.guide;
+      document.getElementById("lbl-from").textContent = meta.fromLabel;
+      document.getElementById("lbl-to").textContent = meta.toLabel;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function formatAppFlow(tx) {
+      const from = (tx.fromApp || "").trim();
+      const to = (tx.toApp || "").trim();
+      if (tx.type === "Mutasi") {
+        return `Keluar dari <b>${escapeHtml(from || "-")}</b> → Masuk ke <b>${escapeHtml(to || "-")}</b>`;
+      }
+      if (tx.type === "Investasi") {
+        return `Dari <b>${escapeHtml(from || "-")}</b> → Ke <b>${escapeHtml(to || "-")}</b>`;
+      }
+      if (tx.type === "Pemasukan") {
+        return `Masuk ke <b>${escapeHtml(to || from || "-")}</b>${from && to ? ` (dari ${escapeHtml(from)})` : ""}`;
+      }
+      return `Keluar dari <b>${escapeHtml(from || to || "-")}</b>${from && to ? ` (ke ${escapeHtml(to)})` : ""}`;
+    }
+
+    function formatTimestampDisplay(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts);
+      if (isNaN(d.getTime())) return ts;
+      return d.toLocaleString("id-ID", {
+        day: "2-digit", month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
+    }
+
+    async function loadFromSheets(notify = false) {
+      if (!BACKEND_API_URL) {
+        setSyncBadge("Mode Lokal (Env belum diisi)", "warn");
+        if (notify) showToast("BACKEND_API_URL belum diatur. Data disimpan di perangkat ini.");
+        return;
+      }
+      setSyncBadge("Menyinkronkan...", "");
+      try {
+        const res = await fetch(`${BACKEND_API_URL}?action=getAll`);
+        const data = await res.json();
+        if (data && data.status === "success" && Array.isArray(data.transactions)) {
+          transactions = data.transactions;
+          localStorage.setItem("kasflow_transactions", JSON.stringify(transactions));
+          renderAll();
+          setSyncBadge("● Terhubung ke Google Sheets", "ok");
+          if (notify) showToast("Data berhasil disinkronkan dari Google Sheets!");
+        } else {
+          setSyncBadge("Gagal baca Sheets", "warn");
+          if (notify) showToast((data && data.message) || "Gagal membaca data dari Sheets.");
+        }
+      } catch (e) {
+        setSyncBadge("Offline / Gagal Koneksi", "warn");
+        if (notify) showToast("Gagal terhubung ke Google Apps Script.");
+      }
+    }
+
+    async function postToSheets(payload) {
+      if (!BACKEND_API_URL) return null;
+      try {
+        const res = await fetch(BACKEND_API_URL, {
+          method: "POST",
+          body: JSON.stringify(payload)
+        });
+        return await res.json();
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function addTransaction(e) {
+      e.preventDefault();
+      const type = document.getElementById("tx-type").value;
+      const amount = Number(document.getElementById("tx-amount").value);
+      const timestamp = document.getElementById("tx-timestamp").value;
+      const fromApp = document.getElementById("tx-from").value.trim();
+      const toApp = document.getElementById("tx-to").value.trim();
+      const note = document.getElementById("tx-note").value.trim();
+
+      if (!amount || amount <= 0) return;
+
+      const btn = document.getElementById("btn-submit");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const newTx = {
+        id: "TX-" + Date.now(),
+        type,
+        amount,
+        timestamp,
+        fromApp,
+        toApp,
+        note
+      };
+
+      transactions.unshift(newTx);
+      transactions.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+      localStorage.setItem("kasflow_transactions", JSON.stringify(transactions));
+      renderAll();
+
+      if (BACKEND_API_URL) {
+        const res = await postToSheets({ action: "addTransaction", ...newTx });
+        if (res && res.status === "success") {
+          if (Array.isArray(res.transactions)) {
+            transactions = res.transactions;
+            localStorage.setItem("kasflow_transactions", JSON.stringify(transactions));
+            renderAll();
+          }
+          setSyncBadge("● Tersimpan di Sheets", "ok");
+          showToast("Transaksi tersimpan di Google Sheets & Rekap Bulanan!");
+        } else {
+          setSyncBadge("Tersimpan Lokal (Sync gagal)", "warn");
+          showToast("Tersimpan di HP, namun gagal kirim ke Google Sheets.");
+        }
+      } else {
+        showToast("Transaksi disimpan di penyimpanan lokal.");
+      }
+
+      document.getElementById("tx-amount").value = "";
+      document.getElementById("tx-note").value = "";
+      setNowTimestamp();
+      btn.disabled = false;
+      btn.textContent = "+ Simpan ke Google Sheets";
+    }
+
+    async function deleteTransaction(id) {
+      transactions = transactions.filter(t => t.id !== id);
+      localStorage.setItem("kasflow_transactions", JSON.stringify(transactions));
+      renderAll();
+
+      if (BACKEND_API_URL) {
+        const res = await postToSheets({ action: "deleteTransaction", id });
+        if (res && res.status === "success") {
+          setSyncBadge("● Terhubung ke Google Sheets", "ok");
+          showToast("Transaksi dihapus & rekap bulanan diperbarui.");
+        } else {
+          showToast("Dihapus di lokal, gagal sinkron hapus ke Sheets.");
+        }
+      } else {
+        showToast("Transaksi dihapus.");
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById("view-daily").classList.toggle("hidden", tab !== "daily");
+      document.getElementById("view-monthly").classList.toggle("hidden", tab !== "monthly");
+      document.getElementById("tab-daily").classList.toggle("active", tab === "daily");
+      document.getElementById("tab-monthly").classList.toggle("active", tab === "monthly");
+    }
+
+    function syncMonthFromMonthly() {
+      const m = document.getElementById("monthly-picker").value;
+      document.getElementById("filter-month").value = m;
+      renderAll();
+    }
+
+    function resetDailyFilter() {
+      document.getElementById("filter-month").value = getCurrentMonthStr();
+      document.getElementById("monthly-picker").value = getCurrentMonthStr();
+      document.getElementById("filter-date").value = "";
+      document.getElementById("filter-type").value = "Semua";
+      document.getElementById("filter-search").value = "";
+      renderAll();
+    }
+
+    function renderAll() {
+      const activeMonth = document.getElementById("filter-month").value || getCurrentMonthStr();
+      document.getElementById("monthly-picker").value = activeMonth;
+
+      const filterDate = document.getElementById("filter-date").value;
+      const filterType = document.getElementById("filter-type").value;
+      const keyword = (document.getElementById("filter-search").value || "").toLowerCase();
+
+      const dailyList = transactions.filter(tx => {
+        const txDate = (tx.timestamp || "").slice(0, 10);
+        const txMonth = (tx.timestamp || "").slice(0, 7);
+        if (filterDate && txDate !== filterDate) return false;
+        if (!filterDate && activeMonth && txMonth !== activeMonth) return false;
+        if (filterType !== "Semua" && tx.type !== filterType) return false;
+        if (keyword) {
+          const hay = `${tx.note} ${tx.fromApp} ${tx.toApp} ${tx.type}`.toLowerCase();
+          if (!hay.includes(keyword)) return false;
+        }
+        return true;
+      });
+
+      const dailyTbody = document.getElementById("daily-tbody");
+      if (!dailyList.length) {
+        dailyTbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px;">Belum ada catatan transaksi pada filter ini.</td></tr>`;
+      } else {
+        dailyTbody.innerHTML = dailyList.map(tx => {
+          const colorClass = tx.type === "Pemasukan" ? "c-income" : tx.type === "Pengeluaran" ? "c-expense" : tx.type === "Investasi" ? "c-invest" : "c-mutasi";
+          return `
+            <tr>
+              <td class="mono" style="white-space:nowrap;font-size:12px;">${formatTimestampDisplay(tx.timestamp)}</td>
+              <td><span class="badge b-${tx.type}">${tx.type}</span></td>
+              <td style="font-size:12px;">${formatAppFlow(tx)}</td>
+              <td style="font-size:12px;color:var(--muted);max-width:240px;">${CATEGORY_META[tx.type]?.desc || "-"}</td>
+              <td>${escapeHtml(tx.note)}</td>
+              <td class="right mono ${colorClass}" style="font-weight:700;white-space:nowrap;">${formatRp(tx.amount)}</td>
+              <td class="right"><button class="btn-danger" onclick="deleteTransaction('${tx.id}')">Hapus</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      const monthTx = transactions.filter(tx => (tx.timestamp || "").slice(0, 7) === activeMonth);
+      const stats = {
+        Pemasukan: { count: 0, total: 0 },
+        Pengeluaran: { count: 0, total: 0 },
+        Investasi: { count: 0, total: 0 },
+        Mutasi: { count: 0, total: 0 }
+      };
+
+      monthTx.forEach(tx => {
+        if (stats[tx.type]) {
+          stats[tx.type].count += 1;
+          stats[tx.type].total += Number(tx.amount || 0);
+        }
+      });
+
+      document.getElementById("sum-pemasukan").textContent = formatRp(stats.Pemasukan.total);
+      document.getElementById("sum-pengeluaran").textContent = formatRp(stats.Pengeluaran.total);
+      document.getElementById("sum-investasi").textContent = formatRp(stats.Investasi.total);
+      document.getElementById("sum-mutasi").textContent = formatRp(stats.Mutasi.total);
+
+      const surplusOperasional = stats.Pemasukan.total - stats.Pengeluaran.total;
+      const catTbody = document.getElementById("monthly-category-tbody");
+      catTbody.innerHTML = `
+        <tr>
+          <td><span class="badge b-Pemasukan">Pemasukan</span></td>
+          <td style="font-size:12px;color:var(--muted);">${CATEGORY_META.Pemasukan.desc}</td>
+          <td class="right mono">${stats.Pemasukan.count}x</td>
+          <td class="right mono c-income" style="font-weight:700;">${formatRp(stats.Pemasukan.total)}</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-Pengeluaran">Pengeluaran</span></td>
+          <td style="font-size:12px;color:var(--muted);">${CATEGORY_META.Pengeluaran.desc}</td>
+          <td class="right mono">${stats.Pengeluaran.count}x</td>
+          <td class="right mono c-expense" style="font-weight:700;">${formatRp(stats.Pengeluaran.total)}</td>
+        </tr>
+        <tr style="background:rgba(56,189,248,0.06);">
+          <td colspan="3" style="font-weight:700;color:#e2e8f0;">Selisih Bersih Operasional (Pemasukan − Pengeluaran)</td>
+          <td class="right mono" style="font-weight:800;color:${surplusOperasional >= 0 ? '#34d399' : '#fda4af'};">${formatRp(surplusOperasional)}</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-Investasi">Investasi (Terpisah)</span></td>
+          <td style="font-size:12px;color:var(--muted);">${CATEGORY_META.Investasi.desc}</td>
+          <td class="right mono">${stats.Investasi.count}x</td>
+          <td class="right mono c-invest" style="font-weight:700;">${formatRp(stats.Investasi.total)}</td>
+        </tr>
+        <tr>
+          <td><span class="badge b-Mutasi">Mutasi (Terpisah)</span></td>
+          <td style="font-size:12px;color:var(--muted);">${CATEGORY_META.Mutasi.desc}</td>
+          <td class="right mono">${stats.Mutasi.count}x</td>
+          <td class="right mono c-mutasi" style="font-weight:700;">${formatRp(stats.Mutasi.total)}</td>
+        </tr>
+      `;
+
+      const mutasiMap = {};
+      monthTx.filter(t => t.type === "Mutasi").forEach(t => {
+        const key = `${t.fromApp || "-"}|||${t.toApp || "-"}`;
+        mutasiMap[key] = (mutasiMap[key] || 0) + Number(t.amount || 0);
+      });
+      const mutasiEntries = Object.entries(mutasiMap);
+      document.getElementById("monthly-mutasi-tbody").innerHTML = mutasiEntries.length
+        ? mutasiEntries.map(([k, val]) => {
+            const [f, to] = k.split("|||");
+            return `<tr><td>${escapeHtml(f)}</td><td>${escapeHtml(to)}</td><td class="right mono c-mutasi" style="font-weight:700;">${formatRp(val)}</td></tr>`;
+          }).join("")
+        : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada mutasi di bulan ini.</td></tr>`;
+
+      const investMap = {};
+      monthTx.filter(t => t.type === "Investasi").forEach(t => {
+        const key = `${t.fromApp || "-"}|||${t.toApp || "-"}`;
+        investMap[key] = (investMap[key] || 0) + Number(t.amount || 0);
+      });
+      const investEntries = Object.entries(investMap);
+      document.getElementById("monthly-invest-tbody").innerHTML = investEntries.length
+        ? investEntries.map(([k, val]) => {
+            const [f, to] = k.split("|||");
+            return `<tr><td>${escapeHtml(f)}</td><td>${escapeHtml(to)}</td><td class="right mono c-invest" style="font-weight:700;">${formatRp(val)}</td></tr>`;
+          }).join("")
+        : `<tr><td colspan="3" style="text-align:center;color:var(--muted);">Belum ada investasi di bulan ini.</td></tr>`;
+    }
+
+    function exportCSV() {
+      if (!transactions.length) return;
+      const headers = ["Timestamp", "Kategori", "Dari_Aplikasi", "Ke_Aplikasi", "Penjelasan", "Keterangan", "Nominal"];
+      const rows = transactions.map(t => [
+        t.timestamp,
+        t.type,
+        `"${(t.fromApp || "").replace(/"/g, '""')}"`,
+        `"${(t.toApp || "").replace(/"/g, '""')}"`,
+        `"${(CATEGORY_META[t.type]?.desc || "").replace(/"/g, '""')}"`,
+        `"${(t.note || "").replace(/"/g, '""')}"`,
+        t.amount
+      ].join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `kasflow-${getCurrentMonthStr()}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      document.getElementById("filter-month").value = getCurrentMonthStr();
+      document.getElementById("monthly-picker").value = getCurrentMonthStr();
+      setNowTimestamp();
+      updateCategoryGuide();
+      updateLiveClock();
+      setInterval(updateLiveClock, 1000);
+      renderAll();
+      loadFromSheets(false);
+    });
+        if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+    
+  </script>
+</body>
+</html>

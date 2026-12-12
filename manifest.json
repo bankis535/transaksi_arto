@@ -1,0 +1,19 @@
+{
+  "name": "KasFlow — Catatan Keuangan Harian & Bulanan",
+  "short_name": "KasFlow",
+  "description": "Catatan keuangan harian dan akumulasi bulanan (Pemasukan, Pengeluaran, Investasi, Mutasi) terhubung ke Google Sheets.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#070b14",
+  "theme_color": "#0ea5e9",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

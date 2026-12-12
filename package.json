@@ -1,0 +1,8 @@
+{
+  "name": "kasflow-finance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "mkdir -p dist && cp logo.svg manifest.json sw.js dist/ && node -e \"const fs=require('fs'); let html=fs.readFileSync('index.html','utf8'); html=html.replace(/__BACKEND_API_URL__/g, process.env.BACKEND_API_URL || ''); fs.writeFileSync('dist/index.html', html);\""
+  }
+}
